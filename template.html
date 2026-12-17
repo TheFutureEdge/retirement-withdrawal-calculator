@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Retirement withdrawal calculator | How long will my money last?</title>
+<style>
+body{margin:0;background:#f4f6f0;color:#193d35;font:16px/1.55 system-ui,sans-serif}main{width:min(calc(100% - 28px),1110px);margin:auto;padding:36px 0 60px}
+header small{color:#165844;font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:750}
+h1{font:600 clamp(38px,5.2vw,62px)/1.1 Georgia,serif;letter-spacing:-.048em;margin:15px 0}
+header p{max-width:730px;font-size:18px;margin-bottom:24px}
+aside{margin-top:26px;max-width:800px}aside h2{font:600 28px Georgia,serif;letter-spacing:-.035em}
+a{color:#136350;text-underline-offset:3px}
+/*STYLES*/
+</style>
+</head>
+<body><main>
+<header><small>Future Edge Group · Open tools</small>
+<h1>Retirement withdrawal calculator</h1>
+<p>How long will my money last? Compare a steady return with a drop early or late in retirement. Change any of the fictional amounts below.</p></header>
+<noscript>Enable JavaScript to change the example or export the monthly ledger.</noscript>
+<div id="planner"><!--APP--></div>
+<aside><h2>Reading your results</h2>
+<p>The first gap is the first month when your income and savings cannot cover spending. All values are in today’s US dollars. Monthly income begins after the waiting period. A surplus stays outside the portfolio.</p>
+<p>The balance grows at the inflation-adjusted monthly rate before each withdrawal. A loss replaces the usual annual return for one year. Returns, spending and prices are assumptions. The example omits taxes, extra deposits and unexpected costs. This is an illustration, not a prediction of investment returns.</p>
+<p>The calculation stays on this device. Exported files include your inputs. <a href="https://github.com/TheFutureEdge/retirement-withdrawal-calculator">Inspect the model</a> · <a href="https://ipulseai.com/">iPulse AI</a></p></aside>
+</main>
+<script type="module">
+/*LOGIC*/
+mountPlanner(document.getElementById('planner'))
+</script>
+</body></html>

@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Retirement withdrawal calculator | How long will my money last?</title>
+<style>
+body{margin:0;background:#f4f6f0;color:#193d35;font:16px/1.55 system-ui,sans-serif}main{width:min(calc(100% - 28px),1110px);margin:auto;padding:36px 0 60px}
+header small{color:#165844;font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:750}
+h1{font:600 clamp(38px,5.2vw,62px)/1.1 Georgia,serif;letter-spacing:-.048em;margin:15px 0}
+header p{max-width:730px;font-size:18px;margin-bottom:24px}
+aside{margin-top:26px;max-width:800px}aside h2{font:600 28px Georgia,serif;letter-spacing:-.035em}
+a{color:#136350;text-underline-offset:3px}
+.rw-plan{--rw-border:#d5e3dc;--rw-green:#106250;display:grid;grid-template-columns:minmax(300px, .88fr) minmax(0,1.45fr);gap:22px;align-items:start;color:#163e36;font:16px/1.5 system-ui,sans-serif;color-scheme:light}
+.rw-plan *{box-sizing:border-box;min-width:0}
+.rw-plan p{margin:9px 0 16px;color:#46635a;font-size:14px;line-height:1.55}
+.rw-plan h2,.rw-plan h3{font:600 clamp(23px,2.1vw,28px)/1.2 Georgia,serif;letter-spacing:-.035em;margin:0;color:inherit}
+.rw-plan button,.rw-plan summary{cursor:pointer;font:600 14px/1.35 system-ui,sans-serif;color:var(--rw-green);background:none;border:0;min-height:44px}
+.rw-plan :focus-visible{outline:3px solid #077667;outline-offset:3px}
+.rw-panel,.rw-hero{background:#fff;border:1px solid var(--rw-border);border-radius:20px;padding:clamp(16px,2vw,24px)}
+.rw-title,.rw-plan [data-export],.rw-plan .rw-required,.rw-plan li{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.rw-plan [data-reset]{text-decoration:underline;text-underline-offset:4px;font-size:13px;padding:0}
+.rw-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 10px}
+.rw-grid label{display:flex;flex-direction:column;justify-content:end;gap:6px;font-size:13px;font-weight:600}
+.rw-grid label:last-child{grid-column:1/-1}
+.rw-grid label span{display:flex;align-items:center;gap:6px;padding:0 11px;background:#f6f9f6;border:1px solid #ccdcd3;border-radius:11px;color:#48645b}
+.rw-grid input{display:block;width:100%;height:45px;font:600 16px system-ui,sans-serif;background:none;border:0;color:#153e34;padding:0;appearance:textfield}
+.rw-grid input::-webkit-inner-spin-button{appearance:none}
+.rw-grid input:focus{outline:0}
+.rw-grid label span:focus-within{outline:3px solid #127760;outline-offset:1px}
+.rw-grid label span:has([aria-invalid=true]){border-color:#ad3e1c}
+.rw-plan [data-export]{background:#e5f1ea;width:100%;padding:12px;border-radius:12px}
+.rw-plan [data-export]:disabled{opacity:.45;cursor:default}
+.rw-error:not(:empty){background:#fff2de;color:#903316;padding:12px;border-radius:12px;margin:10px 0;font-size:14px}
+.rw-tabs{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:4px;padding:4px;border-radius:16px;background:#dfeae4}
+.rw-tabs button{padding:6px 4px;border-radius:12px;color:#214f44}
+.rw-tabs [aria-pressed=true]{background:#fff;box-shadow:0 2px 6px #103e3920}
+.rw-body [data-results]{display:grid;gap:14px;margin-top:14px}
+.rw-hero{background:#0f4239;color:white;border:none;font-variant-numeric:tabular-nums;font-size:14px}
+.rw-hero strong{display:block;font-size:clamp(26px,3vw,41px);line-height:1.2;letter-spacing:-.045em;color:#d6f3ae;margin-top:5px}
+.rw-hero p{color:#e1eee6;margin:8px 0 18px}
+.rw-hero dl{border-top:1px solid #ffffff40;padding-top:17px;display:flex;flex-wrap:wrap;gap:13px 22px;margin:0}
+.rw-hero dt{font-size:13px;color:#c8ded4}
+.rw-hero dd{font-weight:650;margin:3px 0 0;overflow-wrap:anywhere;font-size:17px}
+.rw-chart{display:block;width:100%;height:auto;font:17px system-ui,sans-serif;fill:#40574d}
+.rw-plan ul{padding:0;margin:8px 0;list-style:none}
+.rw-plan li{font-size:14px;line-height:1.4;padding:8px 0;border-top:1px solid #e5eee8}
+.rw-plan li b:before{content:"";display:inline-block;vertical-align:middle;width:20px;border-top:3px solid #116654;margin-right:8px}
+.rw-plan [data-line=early] b:before{border-top:3px dashed #b14420}
+.rw-plan [data-line=late] b:before{border-top:3px dotted #485795}
+.rw-plan .rw-context{font-size:13px}
+.rw-plan .rw-required{background:#fff3dc;color:#634214;flex-wrap:wrap;border-radius:12px;padding:12px 14px;margin:0}
+.rw-plan .rw-required b{font-size:17px;overflow-wrap:anywhere}
+.rw-plan details{padding-block:8px}
+.rw-plan summary{line-height:44px}
+.rw-plan [role=region]{overflow:auto;max-height:420px;margin:8px 0}
+.rw-plan table{font-variant-numeric:tabular-nums;width:100%;border-collapse:collapse}
+.rw-plan th,.rw-plan td{text-align:right;white-space:nowrap;padding:10px 8px;border-top:1px solid #dbe5df;font-size:14px}
+.rw-plan thead{position:sticky;top:0;background:#eef5ef}
+@media(max-width:790px){.rw-plan{display:flex;flex-direction:column;align-items:stretch;gap:14px}.rw-body,.rw-body [data-results]{display:contents}.rw-tabs{order:-3}.rw-hero{order:-2}.rw-controls{order:-1}}
+@media(max-width:420px){.rw-plan button,.rw-plan li{font-size:13px}.rw-panel,.rw-hero{padding:15px}.rw-chart{font-size:22px}.rw-grid{gap:12px 8px}.rw-hero dl{gap:10px 16px}.rw-grid label span{padding:0 8px}.rw-plan summary{line-height:1.5;padding:10px 0}}
+
+</style>
+</head>
+<body><main>
+<header><small>Future Edge Group · Open tools</small>
+<h1>Retirement withdrawal calculator</h1>
+<p>How long will my money last? Compare a steady return with a drop early or late in retirement. Change any of the fictional amounts below.</p></header>
+<noscript>Enable JavaScript to change the example or export the monthly ledger.</noscript>
+<div id="planner"><section class="rw-plan" aria-label="Retirement scenarios"><div class="rw-panel rw-controls"><div class="rw-title"><h2>Your budget</h2><button type="button" data-reset>Reset example</button></div><p>Use today’s dollars. Enter income from pensions or other sources, excluding savings withdrawals.</p><div class="rw-grid"><label>Starting age<span><input required type="number" name="age" min="18" max="105" step="1" value="65"></span></label><label>Plan to age<span><input required type="number" name="endAge" min="19" max="110" step="1" value="95"></span></label><label>Starting savings<span>$<input required type="number" name="savings" min="0" max="10000000000" step="any" value="800000"></span></label><label>Monthly spending<span>$<input required type="number" name="spending" min="1" max="10000000" step="any" value="4500"></span></label><label>Monthly income<span>$<input required type="number" name="income" min="0" max="10000000" step="any" value="1800"></span></label><label>Starts in years<span><input required type="number" name="waitYears" min="0" max="92" step="1" value="2"></span></label><label>Annual return<span><input required type="number" name="returnPct" min="-20" max="25" step="any" value="5">%</span></label><label>Inflation<span><input required type="number" name="inflationPct" min="-5" max="25" step="any" value="2.5">%</span></label><label>One bad year · loss<span><input required type="number" name="lossPct" min="0" max="80" step="any" value="20">%</span></label></div><p>Enter your annual return after fees, before inflation. Spending and income rise with inflation.</p><div class="rw-error" role="alert"></div><button type="button" data-export>Download monthly CSV <span aria-hidden="true">↓</span></button></div><div class="rw-body"><div class="rw-tabs" role="group" aria-label="Highlight a scenario"><button type="button" data-choice="steady" aria-pressed="true">Steady return</button><button type="button" data-choice="early" aria-pressed="false">Loss first</button><button type="button" data-choice="late" aria-pressed="false">Loss last</button></div><div data-results><div class="rw-hero"><div role="status"><span>Steady return · Spending covered</span><strong>Through age 95</strong><p>All 360 monthly budgets are covered. The model stops at age 95.</p></div><dl><div><dt>Left at 95</dt><dd>$137,163</dd></div><div><dt>Withdrawn</dt><dd>$1,015,200</dd></div><div><dt>Total shortfall</dt><dd>$0</dd></div></dl></div><section class="rw-panel"><h3>Balance by age</h3><p>Today’s dollars · after each monthly withdrawal</p><svg class="rw-chart" viewBox="0 0 672 291" role="img" aria-label="Savings by age. Each scenario is summarized below, with a yearly table for the selected path."><path d="M86 245.00H638" stroke="#dbe4dd" /><text text-anchor="end" x="77" y="251">$0</text><path d="M86 189.50H638" stroke="#dbe4dd" /><text text-anchor="end" x="77" y="195.5">$200K</text><path d="M86 134.00H638" stroke="#dbe4dd" /><text text-anchor="end" x="77" y="140">$400K</text><path d="M86 78.50H638" stroke="#dbe4dd" /><text text-anchor="end" x="77" y="84.5">$600K</text><path d="M86 23.00H638" stroke="#dbe4dd" /><text text-anchor="end" x="77" y="29">$800K</text><text x="86.00" y="275" text-anchor="middle">65</text><text x="233.20" y="275" text-anchor="middle">73</text><text x="362.00" y="275" text-anchor="middle">80</text><text x="509.20" y="275" text-anchor="middle">88</text><text x="638.00" y="275" text-anchor="middle">95</text><path fill="none" stroke="#b14420" stroke-width="3" stroke-dasharray="9 5" d="M86 23.00L87.53 28.79L89.07 34.46L90.60 40.01L92.13 45.45L93.67 50.77L95.20 55.99L96.73 61.11L98.27 66.11L99.80 71.02L101.33 75.82L102.87 80.53L104.40 85.14L105.93 86.07L107.47 87.00L109.00 87.93L110.53 88.86L112.07 89.80L113.60 90.73L115.13 91.67L116.67 92.61L118.20 93.56L119.73 94.50L121.27 95.45L122.80 96.39L124.33 96.85L125.87 97.30L127.40 97.75L128.93 98.20L130.47 98.66L132.00 99.11L133.53 99.57L135.07 100.02L136.60 100.48L138.13 100.94L139.67 101.40L141.20 101.86L142.73 102.32L144.27 102.78L145.80 103.25L147.33 103.71L148.87 104.18L150.40 104.64L151.93 105.11L153.47 105.58L155.00 106.05L156.53 106.52L158.07 106.99L159.60 107.46L161.13 107.93L162.67 108.41L164.20 108.88L165.73 109.36L167.27 109.83L168.80 110.31L170.33 110.79L171.87 111.27L173.40 111.75L174.93 112.23L176.47 112.71L178.00 113.20L179.53 113.68L181.07 114.17L182.60 114.65L184.13 115.14L185.67 115.63L187.20 116.12L188.73 116.61L190.27 117.10L191.80 117.59L193.33 118.08L194.87 118.58L196.40 119.07L197.93 119.57L199.47 120.07L201.00 120.57L202.53 121.06L204.07 121.56L205.60 122.07L207.13 122.57L208.67 123.07L210.20 123.57L211.73 124.08L213.27 124.59L214.80 125.09L216.33 125.60L217.87 126.11L219.40 126.62L220.93 127.13L222.47 127.64L224.00 128.16L225.53 128.67L227.07 129.19L228.60 129.70L230.13 130.22L231.67 130.74L233.20 131.26L234.73 131.78L236.27 132.30L237.80 132.82L239.33 133.35L240.87 133.87L242.40 134.40L243.93 134.93L245.47 135.45L247.00 135.98L248.53 136.51L250.07 137.04L251.60 137.58L253.13 138.11L254.67 138.64L256.20 139.18L257.73 139.72L259.27 140.25L260.80 140.79L262.33 141.33L263.87 141.87L265.40 142.42L266.93 142.96L268.47 143.50L270.00 144.05L271.53 144.59L273.07 145.14L274.60 145.69L276.13 146.24L277.67 146.79L279.20 147.34L280.73 147.90L282.27 148.45L283.80 149.00L285.33 149.56L286.87 150.12L288.40 150.68L289.93 151.24L291.47 151.80L293.00 152.36L294.53 152.92L296.07 153.49L297.60 154.05L299.13 154.62L300.67 155.19L302.20 155.75L303.73 156.32L305.27 156.90L306.80 157.47L308.33 158.04L309.87 158.61L311.40 159.19L312.93 159.77L314.47 160.35L316.00 160.92L317.53 161.50L319.07 162.09L320.60 162.67L322.13 163.25L323.67 163.84L325.20 164.42L326.73 165.01L328.27 165.60L329.80 166.19L331.33 166.78L332.87 167.37L334.40 167.96L335.93 168.56L337.47 169.15L339.00 169.75L340.53 170.35L342.07 170.95L343.60 171.55L345.13 172.15L346.67 172.75L348.20 173.36L349.73 173.96L351.27 174.57L352.80 175.18L354.33 175.79L355.87 176.40L357.40 177.01L358.93 177.62L360.47 178.23L362.00 178.85L363.53 179.46L365.07 180.08L366.60 180.70L368.13 181.32L369.67 181.94L371.20 182.56L372.73 183.19L374.27 183.81L375.80 184.44L377.33 185.07L378.87 185.70L380.40 186.33L381.93 186.96L383.47 187.59L385.00 188.22L386.53 188.86L388.07 189.50L389.60 190.13L391.13 190.77L392.67 191.41L394.20 192.05L395.73 192.70L397.27 193.34L398.80 193.99L400.33 194.63L401.87 195.28L403.40 195.93L404.93 196.58L406.47 197.23L408.00 197.89L409.53 198.54L411.07 199.20L412.60 199.85L414.13 200.51L415.67 201.17L417.20 201.83L418.73 202.50L420.27 203.16L421.80 203.82L423.33 204.49L424.87 205.16L426.40 205.83L427.93 206.50L429.47 207.17L431.00 207.84L432.53 208.52L434.07 209.19L435.60 209.87L437.13 210.55L438.67 211.23L440.20 211.91L441.73 212.59L443.27 213.28L444.80 213.96L446.33 214.65L447.87 215.34L449.40 216.03L450.93 216.72L452.47 217.41L454.00 218.11L455.53 218.80L457.07 219.50L458.60 220.20L460.13 220.89L461.67 221.60L463.20 222.30L464.73 223.00L466.27 223.71L467.80 224.41L469.33 225.12L470.87 225.83L472.40 226.54L473.93 227.25L475.47 227.97L477.00 228.68L478.53 229.40L480.07 230.12L481.60 230.84L483.13 231.56L484.67 232.28L486.20 233.00L487.73 233.73L489.27 234.45L490.80 235.18L492.33 235.91L493.87 236.64L495.40 237.37L496.93 238.11L498.47 238.84L500.00 239.58L501.53 240.32L503.07 241.06L504.60 241.80L506.13 242.54L507.67 243.29L509.20 244.03L510.73 244.78L512.27 245.00L513.80 245.00L515.33 245.00L516.87 245.00L518.40 245.00L519.93 245.00L521.47 245.00L523.00 245.00L524.53 245.00L526.07 245.00L527.60 245.00L529.13 245.00L530.67 245.00L532.20 245.00L533.73 245.00L535.27 245.00L536.80 245.00L538.33 245.00L539.87 245.00L541.40 245.00L542.93 245.00L544.47 245.00L546.00 245.00L547.53 245.00L549.07 245.00L550.60 245.00L552.13 245.00L553.67 245.00L555.20 245.00L556.73 245.00L558.27 245.00L559.80 245.00L561.33 245.00L562.87 245.00L564.40 245.00L565.93 245.00L567.47 245.00L569.00 245.00L570.53 245.00L572.07 245.00L573.60 245.00L575.13 245.00L576.67 245.00L578.20 245.00L579.73 245.00L581.27 245.00L582.80 245.00L584.33 245.00L585.87 245.00L587.40 245.00L588.93 245.00L590.47 245.00L592.00 245.00L593.53 245.00L595.07 245.00L596.60 245.00L598.13 245.00L599.67 245.00L601.20 245.00L602.73 245.00L604.27 245.00L605.80 245.00L607.33 245.00L608.87 245.00L610.40 245.00L611.93 245.00L613.47 245.00L615.00 245.00L616.53 245.00L618.07 245.00L619.60 245.00L621.13 245.00L622.67 245.00L624.20 245.00L625.73 245.00L627.27 245.00L628.80 245.00L630.33 245.00L631.87 245.00L633.40 245.00L634.93 245.00L636.47 245.00L638.00 245.00"/><path fill="none" stroke="#485795" stroke-width="3" stroke-dasharray="3 5" d="M86 23.00L87.53 23.80L89.07 24.61L90.60 25.41L92.13 26.22L93.67 27.03L95.20 27.84L96.73 28.65L98.27 29.47L99.80 30.28L101.33 31.10L102.87 31.92L104.40 32.74L105.93 33.56L107.47 34.38L109.00 35.21L110.53 36.04L112.07 36.86L113.60 37.69L115.13 38.53L116.67 39.36L118.20 40.20L119.73 41.03L121.27 41.87L122.80 42.71L124.33 43.05L125.87 43.40L127.40 43.74L128.93 44.09L130.47 44.43L132.00 44.78L133.53 45.12L135.07 45.47L136.60 45.82L138.13 46.17L139.67 46.52L141.20 46.87L142.73 47.22L144.27 47.57L145.80 47.92L147.33 48.28L148.87 48.63L150.40 48.99L151.93 49.34L153.47 49.70L155.00 50.05L156.53 50.41L158.07 50.77L159.60 51.13L161.13 51.49L162.67 51.85L164.20 52.21L165.73 52.57L167.27 52.93L168.80 53.30L170.33 53.66L171.87 54.02L173.40 54.39L174.93 54.76L176.47 55.12L178.00 55.49L179.53 55.86L181.07 56.23L182.60 56.60L184.13 56.97L185.67 57.34L187.20 57.71L188.73 58.08L190.27 58.46L191.80 58.83L193.33 59.21L194.87 59.58L196.40 59.96L197.93 60.34L199.47 60.71L201.00 61.09L202.53 61.47L204.07 61.85L205.60 62.23L207.13 62.62L208.67 63.00L210.20 63.38L211.73 63.77L213.27 64.15L214.80 64.54L216.33 64.92L217.87 65.31L219.40 65.70L220.93 66.09L222.47 66.48L224.00 66.87L225.53 67.26L227.07 67.65L228.60 68.04L230.13 68.44L231.67 68.83L233.20 69.23L234.73 69.62L236.27 70.02L237.80 70.42L239.33 70.81L240.87 71.21L242.40 71.61L243.93 72.01L245.47 72.42L247.00 72.82L248.53 73.22L250.07 73.63L251.60 74.03L253.13 74.44L254.67 74.84L256.20 75.25L257.73 75.66L259.27 76.07L260.80 76.48L262.33 76.89L263.87 77.30L265.40 77.71L266.93 78.12L268.47 78.54L270.00 78.95L271.53 79.37L273.07 79.78L274.60 80.20L276.13 80.62L277.67 81.04L279.20 81.46L280.73 81.88L282.27 82.30L283.80 82.72L285.33 83.14L286.87 83.57L288.40 83.99L289.93 84.42L291.47 84.84L293.00 85.27L294.53 85.70L296.07 86.13L297.60 86.56L299.13 86.99L300.67 87.42L302.20 87.85L303.73 88.29L305.27 88.72L306.80 89.16L308.33 89.59L309.87 90.03L311.40 90.47L312.93 90.91L314.47 91.35L316.00 91.79L317.53 92.23L319.07 92.67L320.60 93.11L322.13 93.56L323.67 94.00L325.20 94.45L326.73 94.89L328.27 95.34L329.80 95.79L331.33 96.24L332.87 96.69L334.40 97.14L335.93 97.59L337.47 98.04L339.00 98.50L340.53 98.95L342.07 99.41L343.60 99.87L345.13 100.32L346.67 100.78L348.20 101.24L349.73 101.70L351.27 102.16L352.80 102.62L354.33 103.09L355.87 103.55L357.40 104.02L358.93 104.48L360.47 104.95L362.00 105.42L363.53 105.89L365.07 106.36L366.60 106.83L368.13 107.30L369.67 107.77L371.20 108.24L372.73 108.72L374.27 109.19L375.80 109.67L377.33 110.15L378.87 110.62L380.40 111.10L381.93 111.58L383.47 112.06L385.00 112.55L386.53 113.03L388.07 113.51L389.60 114.00L391.13 114.48L392.67 114.97L394.20 115.46L395.73 115.95L397.27 116.44L398.80 116.93L400.33 117.42L401.87 117.91L403.40 118.41L404.93 118.90L406.47 119.40L408.00 119.89L409.53 120.39L411.07 120.89L412.60 121.39L414.13 121.89L415.67 122.39L417.20 122.90L418.73 123.40L420.27 123.90L421.80 124.41L423.33 124.92L424.87 125.43L426.40 125.93L427.93 126.44L429.47 126.95L431.00 127.47L432.53 127.98L434.07 128.49L435.60 129.01L437.13 129.53L438.67 130.04L440.20 130.56L441.73 131.08L443.27 131.60L444.80 132.12L446.33 132.64L447.87 133.17L449.40 133.69L450.93 134.22L452.47 134.74L454.00 135.27L455.53 135.80L457.07 136.33L458.60 136.86L460.13 137.39L461.67 137.93L463.20 138.46L464.73 138.99L466.27 139.53L467.80 140.07L469.33 140.61L470.87 141.15L472.40 141.69L473.93 142.23L475.47 142.77L477.00 143.31L478.53 143.86L480.07 144.40L481.60 144.95L483.13 145.50L484.67 146.05L486.20 146.60L487.73 147.15L489.27 147.70L490.80 148.26L492.33 148.81L493.87 149.37L495.40 149.92L496.93 150.48L498.47 151.04L500.00 151.60L501.53 152.16L503.07 152.73L504.60 153.29L506.13 153.86L507.67 154.42L509.20 154.99L510.73 155.56L512.27 156.13L513.80 156.70L515.33 157.27L516.87 157.84L518.40 158.42L519.93 158.99L521.47 159.57L523.00 160.14L524.53 160.72L526.07 161.30L527.60 161.88L529.13 162.47L530.67 163.05L532.20 163.63L533.73 164.22L535.27 164.81L536.80 165.39L538.33 165.98L539.87 166.57L541.40 167.17L542.93 167.76L544.47 168.35L546.00 168.95L547.53 169.54L549.07 170.14L550.60 170.74L552.13 171.34L553.67 171.94L555.20 172.54L556.73 173.15L558.27 173.75L559.80 174.36L561.33 174.97L562.87 175.57L564.40 176.18L565.93 176.80L567.47 177.41L569.00 178.02L570.53 178.64L572.07 179.25L573.60 179.87L575.13 180.49L576.67 181.11L578.20 181.73L579.73 182.35L581.27 182.97L582.80 183.60L584.33 184.22L585.87 184.85L587.40 185.48L588.93 186.11L590.47 186.74L592.00 187.37L593.53 188.00L595.07 188.64L596.60 189.27L598.13 189.91L599.67 190.55L601.20 191.19L602.73 191.83L604.27 192.47L605.80 193.12L607.33 193.76L608.87 194.41L610.40 195.06L611.93 195.70L613.47 196.36L615.00 197.01L616.53 197.66L618.07 198.31L619.60 198.97L621.13 200.66L622.67 202.31L624.20 203.94L625.73 205.53L627.27 207.08L628.80 208.61L630.33 210.10L631.87 211.56L633.40 212.99L634.93 214.40L636.47 215.77L638.00 217.12"/><path fill="none" stroke="#116654" stroke-width="5" stroke-dasharray="none" d="M86 23.00L87.53 23.80L89.07 24.61L90.60 25.41L92.13 26.22L93.67 27.03L95.20 27.84L96.73 28.65L98.27 29.47L99.80 30.28L101.33 31.10L102.87 31.92L104.40 32.74L105.93 33.56L107.47 34.38L109.00 35.21L110.53 36.04L112.07 36.86L113.60 37.69L115.13 38.53L116.67 39.36L118.20 40.20L119.73 41.03L121.27 41.87L122.80 42.71L124.33 43.05L125.87 43.40L127.40 43.74L128.93 44.09L130.47 44.43L132.00 44.78L133.53 45.12L135.07 45.47L136.60 45.82L138.13 46.17L139.67 46.52L141.20 46.87L142.73 47.22L144.27 47.57L145.80 47.92L147.33 48.28L148.87 48.63L150.40 48.99L151.93 49.34L153.47 49.70L155.00 50.05L156.53 50.41L158.07 50.77L159.60 51.13L161.13 51.49L162.67 51.85L164.20 52.21L165.73 52.57L167.27 52.93L168.80 53.30L170.33 53.66L171.87 54.02L173.40 54.39L174.93 54.76L176.47 55.12L178.00 55.49L179.53 55.86L181.07 56.23L182.60 56.60L184.13 56.97L185.67 57.34L187.20 57.71L188.73 58.08L190.27 58.46L191.80 58.83L193.33 59.21L194.87 59.58L196.40 59.96L197.93 60.34L199.47 60.71L201.00 61.09L202.53 61.47L204.07 61.85L205.60 62.23L207.13 62.62L208.67 63.00L210.20 63.38L211.73 63.77L213.27 64.15L214.80 64.54L216.33 64.92L217.87 65.31L219.40 65.70L220.93 66.09L222.47 66.48L224.00 66.87L225.53 67.26L227.07 67.65L228.60 68.04L230.13 68.44L231.67 68.83L233.20 69.23L234.73 69.62L236.27 70.02L237.80 70.42L239.33 70.81L240.87 71.21L242.40 71.61L243.93 72.01L245.47 72.42L247.00 72.82L248.53 73.22L250.07 73.63L251.60 74.03L253.13 74.44L254.67 74.84L256.20 75.25L257.73 75.66L259.27 76.07L260.80 76.48L262.33 76.89L263.87 77.30L265.40 77.71L266.93 78.12L268.47 78.54L270.00 78.95L271.53 79.37L273.07 79.78L274.60 80.20L276.13 80.62L277.67 81.04L279.20 81.46L280.73 81.88L282.27 82.30L283.80 82.72L285.33 83.14L286.87 83.57L288.40 83.99L289.93 84.42L291.47 84.84L293.00 85.27L294.53 85.70L296.07 86.13L297.60 86.56L299.13 86.99L300.67 87.42L302.20 87.85L303.73 88.29L305.27 88.72L306.80 89.16L308.33 89.59L309.87 90.03L311.40 90.47L312.93 90.91L314.47 91.35L316.00 91.79L317.53 92.23L319.07 92.67L320.60 93.11L322.13 93.56L323.67 94.00L325.20 94.45L326.73 94.89L328.27 95.34L329.80 95.79L331.33 96.24L332.87 96.69L334.40 97.14L335.93 97.59L337.47 98.04L339.00 98.50L340.53 98.95L342.07 99.41L343.60 99.87L345.13 100.32L346.67 100.78L348.20 101.24L349.73 101.70L351.27 102.16L352.80 102.62L354.33 103.09L355.87 103.55L357.40 104.02L358.93 104.48L360.47 104.95L362.00 105.42L363.53 105.89L365.07 106.36L366.60 106.83L368.13 107.30L369.67 107.77L371.20 108.24L372.73 108.72L374.27 109.19L375.80 109.67L377.33 110.15L378.87 110.62L380.40 111.10L381.93 111.58L383.47 112.06L385.00 112.55L386.53 113.03L388.07 113.51L389.60 114.00L391.13 114.48L392.67 114.97L394.20 115.46L395.73 115.95L397.27 116.44L398.80 116.93L400.33 117.42L401.87 117.91L403.40 118.41L404.93 118.90L406.47 119.40L408.00 119.89L409.53 120.39L411.07 120.89L412.60 121.39L414.13 121.89L415.67 122.39L417.20 122.90L418.73 123.40L420.27 123.90L421.80 124.41L423.33 124.92L424.87 125.43L426.40 125.93L427.93 126.44L429.47 126.95L431.00 127.47L432.53 127.98L434.07 128.49L435.60 129.01L437.13 129.53L438.67 130.04L440.20 130.56L441.73 131.08L443.27 131.60L444.80 132.12L446.33 132.64L447.87 133.17L449.40 133.69L450.93 134.22L452.47 134.74L454.00 135.27L455.53 135.80L457.07 136.33L458.60 136.86L460.13 137.39L461.67 137.93L463.20 138.46L464.73 138.99L466.27 139.53L467.80 140.07L469.33 140.61L470.87 141.15L472.40 141.69L473.93 142.23L475.47 142.77L477.00 143.31L478.53 143.86L480.07 144.40L481.60 144.95L483.13 145.50L484.67 146.05L486.20 146.60L487.73 147.15L489.27 147.70L490.80 148.26L492.33 148.81L493.87 149.37L495.40 149.92L496.93 150.48L498.47 151.04L500.00 151.60L501.53 152.16L503.07 152.73L504.60 153.29L506.13 153.86L507.67 154.42L509.20 154.99L510.73 155.56L512.27 156.13L513.80 156.70L515.33 157.27L516.87 157.84L518.40 158.42L519.93 158.99L521.47 159.57L523.00 160.14L524.53 160.72L526.07 161.30L527.60 161.88L529.13 162.47L530.67 163.05L532.20 163.63L533.73 164.22L535.27 164.81L536.80 165.39L538.33 165.98L539.87 166.57L541.40 167.17L542.93 167.76L544.47 168.35L546.00 168.95L547.53 169.54L549.07 170.14L550.60 170.74L552.13 171.34L553.67 171.94L555.20 172.54L556.73 173.15L558.27 173.75L559.80 174.36L561.33 174.97L562.87 175.57L564.40 176.18L565.93 176.80L567.47 177.41L569.00 178.02L570.53 178.64L572.07 179.25L573.60 179.87L575.13 180.49L576.67 181.11L578.20 181.73L579.73 182.35L581.27 182.97L582.80 183.60L584.33 184.22L585.87 184.85L587.40 185.48L588.93 186.11L590.47 186.74L592.00 187.37L593.53 188.00L595.07 188.64L596.60 189.27L598.13 189.91L599.67 190.55L601.20 191.19L602.73 191.83L604.27 192.47L605.80 193.12L607.33 193.76L608.87 194.41L610.40 195.06L611.93 195.70L613.47 196.36L615.00 197.01L616.53 197.66L618.07 198.31L619.60 198.97L621.13 199.63L622.67 200.28L624.20 200.94L625.73 201.60L627.27 202.27L628.80 202.93L630.33 203.59L631.87 204.26L633.40 204.93L634.93 205.60L636.47 206.27L638.00 206.94"/></svg><ul><li data-line="steady"><b>Steady return</b><span>Through age 95</span></li><li data-line="early"><b>Loss first</b><span>Gap in month 278</span></li><li data-line="late"><b>Loss last</b><span>Through age 95</span></li></ul><p class="rw-context">The loss paths use the same annual returns in a different order. Each replaces one normal year with a 20% loss spread across 12 months.</p><p class="rw-required">Starting balance needed for this path <b>$733,431</b></p></section><details class="rw-panel"><summary>Yearly cash flow · Steady return</summary><div tabindex="0" role="region" aria-label="Yearly cash flow"><table><thead><tr><th>End age</th><th>Income</th><th>Withdrawn</th><th>Gap</th><th>Balance</th></tr></thead><tbody><tr><th scope="row">66</th><td>$0</td><td>$54,000</td><td>$0</td><td>$764,911</td></tr><tr><th scope="row">67</th><td>$0</td><td>$54,000</td><td>$0</td><td>$728,967</td></tr><tr><th scope="row">68</th><td>$21,600</td><td>$32,400</td><td>$0</td><td>$713,986</td></tr><tr><th scope="row">69</th><td>$21,600</td><td>$32,400</td><td>$0</td><td>$698,639</td></tr><tr><th scope="row">70</th><td>$21,600</td><td>$32,400</td><td>$0</td><td>$682,919</td></tr><tr><th scope="row">71</th><td>$21,600</td><td>$32,400</td><td>$0</td><td>$666,815</td></tr><tr><th scope="row">72</th><td>$21,600</td><td>$32,400</td><td>$0</td><td>$650,318</td></tr><tr><th scope="row">73</th><td>$21,600</td><td>$32,400</td><td>$0</td><td>$633,418</td></tr><tr><th scope="row">74</th><td>$21,600</td><td>$32,400</td><td>$0</td><td>$616,107</td></tr><tr><th scope="row">75</th><td>$21,600</td><td>$32,400</td><td>$0</td><td>$598,373</td></tr><tr><th scope="row">76</th><td>$21,600</td><td>$32,400</td><td>$0</td><td>$580,207</td></tr><tr><th scope="row">77</th><td>$21,600</td><td>$32,400</td><td>$0</td><td>$561,598</td></tr><tr><th scope="row">78</th><td>$21,600</td><td>$32,400</td><td>$0</td><td>$542,535</td></tr><tr><th scope="row">79</th><td>$21,600</td><td>$32,400</td><td>$0</td><td>$523,007</td></tr><tr><th scope="row">80</th><td>$21,600</td><td>$32,400</td><td>$0</td><td>$503,003</td></tr><tr><th scope="row">81</th><td>$21,600</td><td>$32,400</td><td>$0</td><td>$482,510</td></tr><tr><th scope="row">82</th><td>$21,600</td><td>$32,400</td><td>$0</td><td>$461,518</td></tr><tr><th scope="row">83</th><td>$21,600</td><td>$32,400</td><td>$0</td><td>$440,014</td></tr><tr><th scope="row">84</th><td>$21,600</td><td>$32,400</td><td>$0</td><td>$417,986</td></tr><tr><th scope="row">85</th><td>$21,600</td><td>$32,400</td><td>$0</td><td>$395,420</td></tr><tr><th scope="row">86</th><td>$21,600</td><td>$32,400</td><td>$0</td><td>$372,303</td></tr><tr><th scope="row">87</th><td>$21,600</td><td>$32,400</td><td>$0</td><td>$348,623</td></tr><tr><th scope="row">88</th><td>$21,600</td><td>$32,400</td><td>$0</td><td>$324,366</td></tr><tr><th scope="row">89</th><td>$21,600</td><td>$32,400</td><td>$0</td><td>$299,517</td></tr><tr><th scope="row">90</th><td>$21,600</td><td>$32,400</td><td>$0</td><td>$274,061</td></tr><tr><th scope="row">91</th><td>$21,600</td><td>$32,400</td><td>$0</td><td>$247,985</td></tr><tr><th scope="row">92</th><td>$21,600</td><td>$32,400</td><td>$0</td><td>$221,273</td></tr><tr><th scope="row">93</th><td>$21,600</td><td>$32,400</td><td>$0</td><td>$193,909</td></tr><tr><th scope="row">94</th><td>$21,600</td><td>$32,400</td><td>$0</td><td>$165,878</td></tr><tr><th scope="row">95</th><td>$21,600</td><td>$32,400</td><td>$0</td><td>$137,163</td></tr></tbody></table></div></details></div></div></section></div>
+<aside><h2>Reading your results</h2>
+<p>The first gap is the first month when your income and savings cannot cover spending. All values are in today’s US dollars. Monthly income begins after the waiting period. A surplus stays outside the portfolio.</p>
+<p>The balance grows at the inflation-adjusted monthly rate before each withdrawal. A loss replaces the usual annual return for one year. Returns, spending and prices are assumptions. The example omits taxes, extra deposits and unexpected costs. This is an illustration, not a prediction of investment returns.</p>
+<p>The calculation stays on this device. Exported files include your inputs. <a href="https://github.com/TheFutureEdge/retirement-withdrawal-calculator">Inspect the model</a> · <a href="https://ipulseai.com/">iPulse AI</a></p></aside>
+</main>
+<script type="module">
+// All balances and cash flows are expressed in today's purchasing power.
+const scenarios = ['steady', 'early', 'late']
+const monthly = pct => Math.exp(Math.log1p(pct / 100) / 12)
+
+function checked(input) {
+  if (!input || typeof input !== 'object') throw new TypeError('Provide a plan.')
+  const read = (key, min, max, integer = false) => {
+    const n = input[key]
+    if (!Number.isFinite(n) || n < min || n > max || (integer && !Number.isInteger(n))) {
+      throw new RangeError(key + ' must be ' + (integer ? 'a whole number ' : '') + 'between ' + min + ' and ' + max + '.')
+    }
+    return n
+  }
+  const age = read('age', 18, 105, true)
+  return {
+    age, endAge: read('endAge', age + 1, 110, true),
+    savings: read('savings', 0, 1e10), spending: read('spending', 1, 1e7),
+    income: read('income', 0, 1e7), waitYears: read('waitYears', 0, 92, true),
+    returnPct: read('returnPct', -20, 25), inflationPct: read('inflationPct', -5, 25),
+    lossPct: read('lossPct', 0, 80)
+  }
+}
+
+function project(plan, scenario) {
+  const months = (plan.endAge - plan.age) * 12
+  const prices = monthly(plan.inflationPct)
+  const normal = monthly(plan.returnPct) / prices
+  const loss = monthly(-plan.lossPct) / prices
+  const rows = []
+  let balance = plan.savings
+  let firstShortfall = null, withdrawn = 0, unmet = 0
+  let required = 0, discount = 1
+  for (let month = 1; month <= months; month++) {
+    const stress = (scenario === 'early' && month <= 12) || (scenario === 'late' && month > months - 12)
+    const factor = stress ? loss : normal
+    const income = month > 12 * plan.waitYears ? plan.income : 0
+    const requested = Math.max(0, plan.spending - income)
+    const opening = balance
+    const available = opening * factor
+    const taken = Math.min(available, requested)
+    balance = Math.max(0, available - taken)
+    // Ignore only numerical noise when comparing an exactly funded payment.
+    const gap = requested - taken > Math.max(1, requested) * 1e-11 ? requested - taken : 0
+    if (gap > 0 && firstShortfall === null) firstShortfall = month
+    withdrawn += taken
+    unmet += gap
+    discount /= factor
+    required += requested * discount
+    rows.push({ month, annualReturnPct: stress ? -plan.lossPct : plan.returnPct, opening,
+      growth: available - opening, income, requested, taken, gap, closing: balance })
+  }
+  return { scenario, firstShortfall, coveredMonths: firstShortfall === null ? months : firstShortfall - 1,
+    ending: balance, withdrawn, unmet, required, rows }
+}
+
+/** End-of-month payments, inflation-linked spending and income, no reinvestment of surplus income. */
+function compareWithdrawals(input) {
+  const plan = checked(input)
+  return Object.fromEntries(scenarios.map(key => [key, project(plan, key)]))
+}
+
+/** A numeric monthly ledger for all paths. Each row repeats its starting assumptions. */
+function withdrawalCsv(input) {
+  const plan = checked(input)
+  const result = compareWithdrawals(plan)
+  const lines = ['scenario,start_age,end_age,starting_savings,monthly_spending,monthly_income,wait_years,normal_return_pct,inflation_pct,loss_pct,month,annual_return_pct,opening_real,growth_real,income_real,requested_real,withdrawn_real,unfunded_real,closing_real']
+  for (const key of scenarios) {
+    for (const row of result[key].rows) {
+      lines.push([key, ...Object.values(plan), row.month, row.annualReturnPct,
+        ...[row.opening, row.growth, row.income, row.requested, row.taken, row.gap, row.closing].map(n => n.toFixed(2))].join(','))
+    }
+  }
+  return lines.join('\r\n') + '\r\n'
+}
+
+
+
+const sample = Object.freeze({ age:65, endAge:95, savings:800000, spending:4500, income:1800, waitYears:2, returnPct:5, inflationPct:2.5, lossPct:20 })
+const choices = { steady:'Steady return', early:'Loss first', late:'Loss last' }
+const fields = [
+  ['age','Starting age',18,105,''], ['endAge','Plan to age',19,110,''],
+  ['savings','Starting savings',0,1e10,'$'], ['spending','Monthly spending',1,1e7,'$'],
+  ['income','Monthly income',0,1e7,'$'], ['waitYears','Starts in years',0,92,''],
+  ['returnPct','Annual return',-20,25,'%'], ['inflationPct','Inflation',-5,25,'%'],
+  ['lossPct','One bad year · loss',0,80,'%']
+]
+const dollars = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0})
+const compact = new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:1})
+const money = n => Math.abs(n) < 0.5 && n !== 0 ? (n < 0 ? '−' : '') + '<$1' : dollars.format(n)
+const ageAt = (plan, months) => (plan.age + Math.floor(months / 12)) + (months % 12 ? ' + ' + months % 12 + ' mo' : '')
+const outcome = (p, result) => result.firstShortfall === null ? 'Through age ' + p.endAge : 'Gap in month ' + result.firstShortfall
+
+function chart(plan, data, key) {
+  const values = Object.values(data)
+  const months = values[0].rows.length
+  const peak = Math.max(1,plan.savings,...values.map(v => Math.max(...v.rows.map(r => r.closing))))
+  const x = month => (86 + 552 * month / months).toFixed(2)
+  const y = balance => (245 - balance / peak * 222).toFixed(2)
+  const labels = [0,0.25,0.5,0.75,1].map(frac =>
+    '<path d="M86 '+y(peak*frac)+'H638" stroke="#dbe4dd" /><text text-anchor="end" x="77" y="'+(Number(y(peak*frac))+6)+'">$'+compact.format(peak*frac)+'</text>').join('')
+  const tickCount = Math.min(4, months / 12)
+  const dates = Array.from({length:tickCount+1},(_,i)=>{
+    const year = Math.round(i*months/12/tickCount)
+    return '<text x="'+x(12*year)+'" y="275" text-anchor="middle">'+(plan.age+year)+'</text>'
+  }).join('')
+  const colors = {steady:'#116654',early:'#b14420',late:'#485795'}
+  const lines = [...Object.keys(choices).filter(k=>k!==key),key].map(k=>{
+    const path = 'M86 '+y(plan.savings)+data[k].rows.map(r=>'L'+x(r.month)+' '+y(r.closing)).join('')
+    return '<path fill="none" stroke="'+colors[k]+'" stroke-width="'+(k===key?5:3)+'" stroke-dasharray="'+(k==='steady'?'none':k==='early'?'9 5':'3 5')+'" d="'+path+'"/>'
+  }).join('')
+  return '<svg class="rw-chart" viewBox="0 0 672 291" role="img" aria-label="Savings by age. Each scenario is summarized below, with a yearly table for the selected path.">'+labels+dates+lines+'</svg>'
+}
+
+function summary(p, data, key) {
+  const result = data[key]
+  const short = result.firstShortfall
+  const amount = short ? result.rows[short-1].gap : result.ending
+  const years = result.rows.filter(row=>row.month%12===0).map(row=>{
+    const year = result.rows.slice(row.month-12,row.month)
+    const sum = field => money(year.reduce((s,item)=>s+item[field],0))
+    return '<tr><th scope="row">'+(p.age+row.month/12)+'</th><td>'+sum('income')+'</td><td>'+sum('taken')+'</td><td>'+sum('gap')+'</td><td>'+money(row.closing)+'</td></tr>'
+  }).join('')
+  const description = short
+    ? 'At age '+ageAt(p,short-1)+', savings and income first fall short by '+money(amount)+'.'
+    : 'All '+result.coveredMonths+' monthly budgets are covered. The model stops at age '+p.endAge+'.'
+  const details = Object.keys(choices).map(k=>'<li data-line="'+k+'"><b>'+choices[k]+'</b><span>'+outcome(p,data[k])+'</span></li>').join('')
+  return '<div class="rw-hero"><div role="status"><span>'+choices[key]+' · Spending covered</span><strong>'+
+    (short ? result.coveredMonths+' full month'+(result.coveredMonths===1?'':'s') : outcome(p,result))+'</strong><p>'+description+'</p></div>'+
+    '<dl><div><dt>Left at '+p.endAge+'</dt><dd>'+money(result.ending)+'</dd></div><div><dt>Withdrawn</dt><dd>'+money(result.withdrawn)+'</dd></div><div><dt>Total shortfall</dt><dd>'+money(result.unmet)+'</dd></div></dl></div>'+
+    '<section class="rw-panel"><h3>Balance by age</h3><p>Today’s dollars · after each monthly withdrawal</p>'+
+    chart(p,data,key)+'<ul>'+details+'</ul><p class="rw-context">The loss paths use the same annual returns in a different order. Each replaces one normal year with a '+p.lossPct+'% loss spread across 12 months.</p>'+
+    '<p class="rw-required">Starting balance needed for this path <b>'+money(result.required)+'</b></p></section>'+
+    '<details class="rw-panel"><summary>Yearly cash flow · '+choices[key]+'</summary><div tabindex="0" role="region" aria-label="Yearly cash flow"><table><thead><tr><th>End age</th><th>Income</th><th>Withdrawn</th><th>Gap</th><th>Balance</th></tr></thead><tbody>'+years+'</tbody></table></div></details>'
+}
+
+function renderPlanner() {
+  const inputs = fields.map(([name,label,lo,hi,unit])=>'<label>'+label+'<span>'+(unit==='$'?'$':'')+
+    '<input required type="number" name="'+name+'" min="'+lo+'" max="'+hi+'" step="'+(unit?'any':1)+'" value="'+sample[name]+'">'+(unit==='%'?'%':'')+'</span></label>').join('')
+  return '<section class="rw-plan" aria-label="Retirement scenarios"><div class="rw-panel rw-controls"><div class="rw-title"><h2>Your budget</h2><button type="button" data-reset>Reset example</button></div>'+
+    '<p>Use today’s dollars. Enter income from pensions or other sources, excluding savings withdrawals.</p><div class="rw-grid">'+inputs+'</div>'+
+    '<p>Enter your annual return after fees, before inflation. Spending and income rise with inflation.</p><div class="rw-error" role="alert"></div>'+
+    '<button type="button" data-export>Download monthly CSV <span aria-hidden="true">↓</span></button></div>'+
+    '<div class="rw-body"><div class="rw-tabs" role="group" aria-label="Highlight a scenario">'+Object.entries(choices).map(([k,label])=>'<button type="button" data-choice="'+k+'" aria-pressed="'+(k==='steady')+'">'+label+'</button>').join('')+
+    '</div><div data-results>'+summary(sample,compareWithdrawals(sample),'steady')+'</div></div></section>'
+}
+
+function mountPlanner(container) {
+  const el = container.querySelector('.rw-plan')
+  const inputs = [...el.querySelectorAll('input')]
+  const report = el.querySelector('[data-results]')
+  const warning = el.querySelector('.rw-error')
+  const download = el.querySelector('[data-export]')
+  const buttons = [...el.querySelectorAll('[data-choice]')]
+  let key = 'steady'
+  const values = () => Object.fromEntries(inputs.map(node=>[node.name,node.valueAsNumber]))
+  function draw() {
+    for (const button of buttons) button.setAttribute('aria-pressed',String(key===button.dataset.choice))
+    const plan = values()
+    const invalid = inputs.find(input=>!input.validity.valid)
+    const ages = plan.endAge <= plan.age
+    for(const input of inputs) input.setAttribute('aria-invalid',String(!input.validity.valid || (ages && input.name==='endAge')))
+    download.disabled = Boolean(invalid || ages)
+    const open = report.querySelector('details')?.open
+    if(download.disabled) {
+      report.replaceChildren()
+      const field = invalid && fields.find(([name])=>name===invalid.name)
+      warning.textContent = field ? field[1]+' must be '+(field[4]?'':'a whole number ')+'between '+field[2]+' and '+field[3]+'.' : 'Plan to an age later than the starting age.'
+      return
+    }
+    warning.textContent = ''
+    // Only validated numbers and the three predefined choices reach the template.
+    report.innerHTML = summary(plan,compareWithdrawals(plan),key)
+    if(open) report.querySelector('details').open = true
+  }
+  function click(event) {
+    const button = event.target.closest('button')
+    if(!button || !el.contains(button)) return
+    if(button.hasAttribute('data-reset')) {
+      for(const input of inputs) input.value=String(sample[input.name])
+      key='steady'
+      draw()
+    } else if(buttons.includes(button)) {
+      key=button.dataset.choice
+      draw()
+    } else if(button===download && !download.disabled) {
+      const link=document.createElement('a')
+      const url=URL.createObjectURL(new Blob([withdrawalCsv(values())],{type:'text/csv;charset=utf-8'}))
+      link.href=url
+      link.download='retirement-withdrawals.csv'
+      link.click()
+      setTimeout(()=>URL.revokeObjectURL(url),1000)
+    }
+  }
+  el.addEventListener('input',draw)
+  el.addEventListener('click',click)
+  draw()
+  return () => {
+    el.removeEventListener('input',draw)
+    el.removeEventListener('click',click)
+  }
+}
+
+mountPlanner(document.getElementById('planner'))
+</script>
+</body></html>
