@@ -1,5 +1,7 @@
 # Retirement withdrawal calculator
 
+[Use the calculator on iPulse AI](https://ipulseai.com/tools/retirement-withdrawal-calculator)
+
 How long will a portfolio cover a budget if pension income starts later?
 Compare a steady return with one loss at the beginning or end of retirement.
 Inspect the first missed payment and the cash flows behind it.
