@@ -1,4 +1,4 @@
-import { compareWithdrawals, withdrawalCsv } from './index.js'
+import { scenarioChanges, compareWithdrawals, withdrawalCsv } from './index.js'
 
 export const sample = Object.freeze({ age:65, endAge:95, savings:800000, spending:4500, income:1800, waitYears:2, returnPct:5, inflationPct:2.5, lossPct:20 })
 const choices = { steady:'Steady return', early:'Loss first', late:'Loss last' }
@@ -70,6 +70,7 @@ export function renderPlanner() {
 }
 
 export function mountPlanner(container) {
+  const compare = createComparison()
   const el = container.querySelector('.rw-plan')
   const inputs = [...el.querySelectorAll('input')]
   const report = el.querySelector('[data-results]')
@@ -94,7 +95,9 @@ export function mountPlanner(container) {
     }
     warning.textContent = ''
     // Only validated numbers and the three predefined choices reach the template.
-    report.innerHTML = summary(plan,compareWithdrawals(plan),key)
+    const projections = compareWithdrawals(plan)
+    report.innerHTML = summary(plan,projections,key)
+    compare(report, projections[key], choices[key])
     if(open) report.querySelector('details').open = true
   }
   function click(event) {
@@ -122,5 +125,68 @@ export function mountPlanner(container) {
   return () => {
     el.removeEventListener('input',draw)
     el.removeEventListener('click',click)
+  }
+}
+
+// Scoped to one mount. Only model results are retained, never raw fields or storage.
+function createComparison() {
+  let pinned
+  const format = (value, unit) => {
+    if (value === null) return 'Not reached'
+    const n = Math.abs(value) < 0.005 ? 0 : value
+    return unit === '$' ? n.toLocaleString('en-US', {style:'currency', currency:'USD'})
+      : n.toLocaleString('en-US',{maximumFractionDigits:2}) + (unit === '%' ? '%' : ' ' + unit)
+  }
+  return function show(container, current, context = '') {
+    const slot = document.createElement('section')
+    slot.className = 'plan-compare'
+    slot.setAttribute('aria-label','Compare scenarios')
+    function draw() {
+      const rows = scenarioChanges(current, pinned?.result)
+      slot.replaceChildren()
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.textContent = pinned ? 'Clear comparison' : 'Pin these results'
+      button.onclick = event => {
+        event.stopPropagation()
+        pinned = pinned ? undefined : { result:current, context }
+        draw()
+        slot.querySelector('button').focus({preventScroll:true})
+      }
+      slot.append(button)
+      const note = document.createElement('p')
+      note.textContent = pinned ? 'Change the inputs to compare against the pinned results in this tab.' : 'Change the spending level or return sequence to compare the first gap and the ending balance.'
+      slot.append(note)
+      if (!pinned) return
+      const grid = document.createElement('div')
+      grid.className = 'plan-values'
+      function cell(value, tag = 'span') {
+        const el = document.createElement(tag)
+        el.textContent = value
+        grid.append(el)
+      }
+      cell('Measure','b')
+      cell('Pinned' + (pinned.context ? ' · '+pinned.context : ''),'b')
+      cell('Now' + (context ? ' · '+context : ''),'b')
+      for (const row of rows) {
+        cell(row.label)
+        cell(format(row.before,row.unit))
+        const delta = row.change
+        const label = delta === null ? '' : (delta >= 0.005 ? '+' : '') + format(delta, row.unit === '%' ? 'pp' : row.unit)
+        cell(format(row.value,row.unit),'b')
+        if (label) {
+          const change = document.createElement('small')
+          change.textContent = label
+          grid.lastChild.append(change)
+        }
+      }
+      slot.append(grid)
+      note.textContent = 'Changes below each current value are relative to pinned results.' +
+        (rows.some(row=>row.unit === '%' || row.unit === 'pp') ? ' pp means percentage points.' : '')
+    }
+    draw()
+    const first = container.firstElementChild
+    if (first) first.after(slot)
+    else container.append(slot)
   }
 }

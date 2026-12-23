@@ -4,11 +4,21 @@ How long will a portfolio cover a budget if pension income starts later?
 Compare a steady return with one loss at the beginning or end of retirement.
 Inspect the first missed payment and the cash flows behind it.
 
-[Download the offline calculator](https://github.com/TheFutureEdge/retirement-withdrawal-calculator/releases/download/v1.0.0/demo.html)
+[Download the offline calculator](https://github.com/TheFutureEdge/retirement-withdrawal-calculator/releases/download/v1.1.0/demo.html)
 and open it in your browser. No installation, login, data feed or network
 access is needed. The demo includes an accessible yearly table and a monthly
 CSV for all three scenarios. Personal inputs stay in the tab. Store your
 exports privately.
+
+## Compare two scenarios
+
+Select **Pin these results** and edit your assumptions. Change the spending level or return sequence to compare the first gap and the ending balance.
+The comparison stays in memory until you clear it or leave the calculator.
+The download still describes the current plan. The module also exports
+`scenarioChanges(current, pinned)` for comparing two calculation results.
+It returns the value, the previous figure and the signed change. A missing
+checkpoint has no numeric change. Dollar amounts use dollars even when
+the underlying model represents a value in cents.
 
 ## Use the model
 
@@ -29,7 +39,7 @@ console.log(steady.coveredMonths, early.firstShortfall, late.firstShortfall)
 const csv = withdrawalCsv(plan)
 ```
 
-In this fictional example, the portfolio pays $4,500 each month for two
+In this worked example, the portfolio pays $4,500 each month for two
 years. From month 25, other income covers $1,800 and withdrawals fall to
 $2,700. In the early-loss path, 277 months are fully funded and the next
 payment is short by $1,907.56. With the loss at the end, the model finishes

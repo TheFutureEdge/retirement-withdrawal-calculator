@@ -72,3 +72,20 @@ export function withdrawalCsv(input) {
   }
   return lines.join('\r\n') + '\r\n'
 }
+// Turn the exact model output into comparable metrics without parsing display text.
+export function scenarioChanges(current, pinned) {
+  function values(r) {
+    return [
+      ['Full months covered', r.coveredMonths, 'mo'],
+      ['Total shortfall', r.unmet, '$'],
+      ['Starting balance needed', r.required, '$'],
+      ['Ending balance', r.ending, '$']
+    ]
+  }
+  const saved = pinned ? values(pinned) : []
+  return values(current).map(([label, value, unit], i) => {
+    const before = saved[i]?.[1] ?? null
+    const change = before === null || value === null ? null : value - before
+    return { label, unit, before, value, change }
+  })
+}
