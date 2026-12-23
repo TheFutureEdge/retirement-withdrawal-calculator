@@ -1,6 +1,6 @@
 {
   "name": "@thefutureedge/retirement-withdrawal-calculator",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Monthly retirement withdrawals, delayed income and sequence-of-returns comparisons. Includes an accessible offline browser calculator.",
   "license": "MIT",
   "type": "module",

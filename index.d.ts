@@ -33,3 +33,6 @@ export interface Projection {
 }
 export function compareWithdrawals(input: Plan): Record<Scenario, Projection>
 export function withdrawalCsv(input: Plan): string
+export function scenarioChanges(current: Projection, pinned?: Projection): Array<{
+  label: string; unit: string; before: number | null; value: number | null; change: number | null
+}>
